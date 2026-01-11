@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, FederatedPointerEvent, Graphics, Text, TextStyle, type TextStyleOptions } from 'pixi.js';
 import { BasePanel } from './BasePanel';
 import { ScreenUtils } from '../utils/Screen';
 
@@ -58,33 +58,71 @@ export class InfoPanel extends BasePanel {
 }
 
 class InfoPanelModal extends BasePanel {
+    private static readonly DEFAULT_TEXT_STYLE: Partial<TextStyleOptions> = {
+        fill: '#ffffff',
+        fontSize: 18,
+        align: 'center',
+        wordWrap: true,
+        wordWrapWidth: 500
+    };
+
+    private readonly title: Text;
     private readonly content: Text;
+    private readonly clickToResume: Text;
 
     constructor() {
         super();
-        this.content = new Text({
-            text: `PROTOTYPE INFO\n\n` +
-                `Time to Build: ~6 Hours\n` +
-                `Source: github.com/[YourUser]/[Project]\n\n` + //TODO add github url
-                `Click to Resume`,
-            style: new TextStyle({
-                fill: '#ffffff',
-                fontSize: 18,
-                align: 'center',
-                wordWrap: true,
-                wordWrapWidth: 400
-            })
-        });
-        this.content.anchor.set(0.5);
-        this.content.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2);
 
+        this.title = new Text({
+            text: `PROTOTYPE INFO\n\nTime to Build: ~6 Hours`,
+            style: new TextStyle(InfoPanelModal.DEFAULT_TEXT_STYLE)
+        });
+        this.content = new Text({
+            text: `Source: github.com/nicolas-stephan/NeonPulse.git`,
+            style: new TextStyle(InfoPanelModal.DEFAULT_TEXT_STYLE)
+        });
+        this.clickToResume = new Text({
+            text: `Click to Resume`,
+            style: new TextStyle(InfoPanelModal.DEFAULT_TEXT_STYLE)
+        });
+
+        this.content.cursor = 'pointer';
+        this.title.anchor.set(0.5);
+        this.content.anchor.set(0.5);
+        this.clickToResume.anchor.set(0.5);
+        this.title.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2 - 50);
+        this.content.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2);
+        this.clickToResume.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2 + 50);
+
+        this.addChild(this.title);
         this.addChild(this.content);
+        this.addChild(this.clickToResume);
         this.visible = false;
         this.eventMode = 'static';
+
+        this.content.on('mouseenter', this.onMouseEnter);
+        this.content.on('mouseleave', this.onMouseLeave);
+        this.content.on('pointerdown', this.goToGithub);
+        this.content.eventMode = 'static';
     }
 
     public resize(width: number, height: number) {
         this.drawBackground(width, height, 0.9);
-        this.content.position.set(width / 2, height / 2);
+        this.title.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2 - 50);
+        this.content.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2);
+        this.clickToResume.position.set(ScreenUtils.width / 2, ScreenUtils.height / 2 + 50);
+    }
+
+    private onMouseEnter = () => {
+        this.content.style.fill = '#0000ff'
+    }
+
+    private onMouseLeave = () => {
+        this.content.style.fill = '#ffffff';
+    }
+
+    private goToGithub = (e: FederatedPointerEvent) => {
+        e.stopPropagation();
+        window.open('https://github.com/nicolas-stephan/NeonPulse.git');
     }
 }
